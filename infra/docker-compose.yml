@@ -1,0 +1,145 @@
+# Entorno local que SIMULA el despliegue en AWS EC2. No usa ninguna cuenta de AWS.
+#
+#   moto          simulador de la API de AWS: responde a los comandos "aws ec2 ..."
+#   aprovisionar  ejecuta aws/crear-ec2.sh contra el simulador y termina
+#   servidor      hace de instancia EC2: Amazon Linux 2023 con systemd, SSH, Docker y Nginx
+#   jenkins       revisa el repositorio cada minuto y despliega en el servidor por SSH
+#   consola       página web que muestra en vivo la instancia, el servidor y los despliegues
+#   tunel         (opcional) publica el servidor en una dirección temporal de Internet
+#
+#   docker compose up -d --build     enciende todo
+#   docker compose stop              lo apaga sin perder nada
+#   docker compose down -v           lo elimina por completo
+name: tarea2
+
+services:
+  moto:
+    image: motoserver/moto:5.2.7
+    container_name: aws-simulado
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/moto-api/')"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  aprovisionar:
+    build: ./servidor-simulado
+    image: ec2-simulada
+    container_name: aws-aprovisionar
+    command: ["bash", "-c", "bash /aws/crear-ec2.sh && entregar-arranque.sh"]
+    environment:
+      AWS_ENDPOINT_URL: http://moto:5000
+      AWS_ACCESS_KEY_ID: simulado
+      AWS_SECRET_ACCESS_KEY: simulado
+      AWS_DEFAULT_REGION: us-east-1
+      IP_SSH: 10.77.0.0/24
+      DIR_CLAVES: /claves
+    volumes:
+      - ./aws:/aws:ro
+      - claves:/claves
+      - arranque:/arranque
+    depends_on:
+      moto:
+        condition: service_healthy
+
+  servidor:
+    image: ec2-simulada
+    container_name: ec2-simulada
+    hostname: ec2-simulada
+    # systemd y Docker dentro del contenedor necesitan este permiso (solo en la simulación)
+    privileged: true
+    # Mismos recursos que una t3.micro: 2 vCPU y 1 GiB de memoria
+    cpus: 2
+    mem_limit: 1g
+    # Igual que el grupo de seguridad: solo se publica HTTP. El 22 queda para la red interna.
+    ports:
+      - "127.0.0.1:8082:80"
+    tmpfs:
+      - /run
+      - /tmp
+    volumes:
+      - arranque:/arranque:ro
+      - servidor_docker:/var/lib/docker
+      - servidor_ssh:/etc/ssh
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/lib/primer-arranque.hecho && systemctl is-active -q docker && systemctl is-active -q nginx"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    depends_on:
+      aprovisionar:
+        condition: service_completed_successfully
+
+  jenkins:
+    build: ../jenkins
+    image: jenkins-tarea2
+    container_name: jenkins-tarea2
+    user: root
+    mem_limit: 1536m
+    ports:
+      - "127.0.0.1:8091:8080"
+    environment:
+      JENKINS_ADMIN_USER: ${JENKINS_ADMIN_USER}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD}
+      REPO_URL: ${REPO_URL:-https://github.com/xsamuuu/inventario-express-tcDespliegue.git}
+      EC2_HOST: ${EC2_HOST:-ec2-simulada}
+      EC2_USER: ec2-user
+      # Las dependencias descargadas se guardan en el volumen: menos red y builds más rápidos
+      npm_config_cache: /var/jenkins_home/.npm
+      npm_config_prefer_offline: "true"
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Xmx512m
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${EC2_CLAVES:-claves}:/claves:ro
+    depends_on:
+      servidor:
+        condition: service_healthy
+
+  consola:
+    build: ./consola
+    image: consola-tarea2
+    container_name: consola-tarea2
+    mem_limit: 192m
+    ports:
+      - "127.0.0.1:8083:8083"
+    environment:
+      AWS_ENDPOINT_URL: http://moto:5000
+      AWS_ACCESS_KEY_ID: simulado
+      AWS_SECRET_ACCESS_KEY: simulado
+      AWS_DEFAULT_REGION: us-east-1
+      EC2_HOST: ${EC2_HOST:-ec2-simulada}
+      EC2_USER: ec2-user
+      JENKINS_URL: http://jenkins-tarea2:8080
+      JENKINS_ADMIN_USER: ${JENKINS_ADMIN_USER}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD}
+      URL_APP: http://localhost:8082
+      URL_JENKINS: http://localhost:8091/job/inventario-express-pipeline/
+    volumes:
+      - ${EC2_CLAVES:-claves}:/claves:ro
+    depends_on:
+      servidor:
+        condition: service_healthy
+
+  tunel:
+    image: cloudflare/cloudflared:2026.12.2
+    container_name: tunel-publico
+    profiles: [publico]
+    command: tunnel --no-autoupdate --url http://ec2-simulada:80
+    depends_on:
+      servidor:
+        condition: service_healthy
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.77.0.0/24
+
+volumes:
+  claves:
+  arranque:
+  servidor_docker:
+  servidor_ssh:
+  jenkins_home:

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consola del servidor - Inventario Express</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='14' rx='3' fill='%231f6fc4'/%3E%3Crect y='18' width='32' height='14' rx='3' fill='%231b8a4b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <p class="marca">Inventario Express <span>Consola del servidor</span></p>
+    <dl class="contexto">
+      <div><dt>Región</dt><dd id="region">–</dd></div>
+      <div><dt>Cuenta</dt><dd id="cuenta">–</dd></div>
+      <div><dt>Conexión SSH</dt><dd id="conexion">Conectando</dd></div>
+    </dl>
+  </header>
+
+  <p class="aviso" id="aviso" role="note">
+    <strong>Entorno simulado.</strong> La API de AWS la responde Moto y el servidor es un contenedor en esta
+    computadora. Nada de lo que aparece aquí existe en AWS.
+  </p>
+
+  <main>
+    <section class="cabecera">
+      <div>
+        <h1>inventario-express</h1>
+        <p id="resumen">Consultando la instancia…</p>
+      </div>
+      <nav class="acciones" aria-label="Accesos directos">
+        <a class="boton" id="ir-app" target="_blank" rel="noopener">Abrir la aplicación</a>
+        <a class="boton suave" id="ir-jenkins" target="_blank" rel="noopener">Abrir Jenkins</a>
+      </nav>
+    </section>
+
+    <section class="conmutador" aria-labelledby="t-conmutador">
+      <h2 id="t-conmutador">Versión en línea</h2>
+      <p class="sub" id="explicacion" aria-live="polite"></p>
+      <div class="flujo">
+        <div class="nodo"><strong>Visitantes</strong><span id="respuesta">–</span></div>
+        <svg class="tramo" viewBox="0 0 60 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5H60"/></svg>
+        <div class="nodo"><strong>Nginx</strong><span>Puerto 80</span></div>
+        <svg class="cruce" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">
+          <path id="via-3000" class="azul" d="M0 100H50V48H100"/>
+          <path id="via-3001" class="verde" d="M0 100H50V152H100"/>
+        </svg>
+        <div class="ranuras">
+          <article class="ranura azul" id="ranura-3000"></article>
+          <article class="ranura verde" id="ranura-3001"></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="proceso" aria-labelledby="t-proceso">
+      <h2 id="t-proceso">Último despliegue</h2>
+      <p class="sub" id="ultimo">Consultando Jenkins…</p>
+      <ol class="etapas" id="etapas"></ol>
+    </section>
+
+    <div class="pestanas" role="tablist" aria-label="Información de la instancia">
+      <button role="tab" id="tab-detalles" aria-controls="detalles">Detalles</button>
+      <button role="tab" id="tab-seguridad" aria-controls="seguridad">Seguridad</button>
+      <button role="tab" id="tab-monitoreo" aria-controls="monitoreo">Monitoreo</button>
+      <button role="tab" id="tab-despliegues" aria-controls="despliegues">Despliegues</button>
+      <button role="tab" id="tab-arranque" aria-controls="arranque">User-data</button>
+    </div>
+
+    <section role="tabpanel" id="detalles" aria-labelledby="tab-detalles"><dl class="ficha" id="ficha"></dl></section>
+    <section role="tabpanel" id="seguridad" aria-labelledby="tab-seguridad" hidden></section>
+    <section role="tabpanel" id="monitoreo" aria-labelledby="tab-monitoreo" hidden>
+      <div class="graficos" id="graficos"></div>
+      <details class="datos"><summary>Ver los datos en una tabla</summary><div class="desplaza"><table>
+        <thead><tr><th scope="col">Hora</th><th scope="col">CPU</th><th scope="col">Memoria</th><th scope="col">Respuesta</th></tr></thead>
+        <tbody id="tabla-muestras"></tbody></table></div></details>
+    </section>
+    <section role="tabpanel" id="despliegues" aria-labelledby="tab-despliegues" hidden>
+      <div class="desplaza"><table>
+        <thead><tr><th scope="col">Build</th><th scope="col">Cambio</th><th scope="col">Commit</th><th scope="col">Inicio</th><th scope="col">Duración</th><th scope="col">Resultado</th></tr></thead>
+        <tbody id="tabla-despliegues"></tbody></table></div>
+    </section>
+    <section role="tabpanel" id="arranque" aria-labelledby="tab-arranque" hidden>
+      <p class="sub">La instancia ejecutó este script una sola vez, como root, en su primer arranque.</p>
+      <pre id="user-data" tabindex="0"></pre>
+    </section>
+  </main>
+  <script src="consola.js"></script>
+</body>
+</html>

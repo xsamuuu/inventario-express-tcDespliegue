@@ -1,0 +1,12 @@
+[Unit]
+Description=Primer arranque de la instancia simulada (clave SSH y user-data)
+After=network.target sshd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/primer-arranque.sh
+RemainAfterExit=yes
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

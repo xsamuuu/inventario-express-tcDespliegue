@@ -6,3 +6,5 @@ tests
 Jenkinsfile
 .gitlab-ci.yml
 *.md
+infra
+jenkins

@@ -3,3 +3,6 @@ dist/
 coverage/
 *.log
 jenkins/.env
+infra/.env
+infra/docker-compose.override.yml
+infra/claves-aws/
