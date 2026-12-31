@@ -47,6 +47,7 @@ const marcaEstado = (estado, texto) => h('span', { class: 'marca-estado' }, ICON
 
 // ------------------------------------------------------------------ Versión en línea
 const COLORES = { 3000: 'Azul', 3001: 'Verde' };
+const SITUACION = { activa: 'En línea', prueba: 'En prueba', retiro: 'Retirándose', fallo: 'No arrancó', caida: 'Detenida', libre: '' };
 
 function pintarEstado(e) {
   escribir('#conexion', e.conectado ? 'Conectada' : 'Sin conexión');
@@ -57,16 +58,17 @@ function pintarEstado(e) {
   for (const [puerto, color] of Object.entries(COLORES)) {
     const r = e.ranuras[puerto];
     let estado = 'libre';
-    if (r === enLinea && r) estado = 'activa';
+    if (r && r === enLinea) estado = r.corre ? 'activa' : 'caida';
     else if (r) {
-      estado = enLinea && Number(r.build) < Number(enLinea.build) ? 'retiro' : 'prueba';
-      otra = { puerto, estado, ...r };
+      if (r.cayo) estado = 'fallo';
+      else estado = enLinea && Number(r.build) < Number(enLinea.build) ? 'retiro' : 'prueba';
+      otra = { ...r, puerto, estado };
     }
     const ranura = $(`#ranura-${puerto}`);
     ranura.dataset.estado = estado;
     ranura.replaceChildren(
       h('p', { class: 'version' }, r ? `Versión ${r.version}` : e.conectado ? 'Libre' : 'Sin datos'),
-      h('p', { class: 'situacion' }, { activa: 'En línea', prueba: 'En prueba', retiro: 'Retirándose', libre: '' }[estado]),
+      h('p', { class: 'situacion' }, SITUACION[estado]),
       h('p', {}, `${color}, puerto ${puerto}${r ? `, build ${r.build}` : ''}`));
     const via = $(`#via-${puerto}`);
     via.classList.toggle('activa', estado === 'activa');
@@ -77,8 +79,10 @@ function pintarEstado(e) {
   const libre = activo === 3000 ? 3001 : 3000;
   if (!e.conectado) escribir('#explicacion', 'Sin conexión con el servidor. Para encenderlo, ejecuta docker compose up -d en la carpeta infra.');
   else if (otra?.estado === 'retiro') escribir('#explicacion', `Los visitantes ya reciben la versión ${enLinea.version} (build ${enLinea.build}). El build ${otra.build} se retira del puerto ${otra.puerto}.`);
+  else if (otra?.estado === 'fallo') escribir('#explicacion', `El build ${otra.build} no arrancó en el puerto ${otra.puerto} y se descarta.${enLinea ? ` Los visitantes siguen en el ${activo}.` : ''}`);
   else if (otra) escribir('#explicacion', `El build ${otra.build} (versión ${otra.version}) se está probando en el puerto ${otra.puerto}.${enLinea ? ` Los visitantes siguen en el ${activo}.` : ''}`);
   else if (!enLinea) escribir('#explicacion', 'Todavía no hay ninguna versión desplegada. Aparecerá cuando termine el primer build de Jenkins.');
+  else if (!enLinea.corre) escribir('#explicacion', `La versión ${enLinea.version} (build ${enLinea.build}) está detenida y los visitantes ven un error.`);
   else escribir('#explicacion', `Nginx envía a los visitantes al puerto ${activo}. La próxima versión arrancará en el ${libre} y solo tomará su lugar si responde bien.`);
 
   pintarMonitoreo(e);

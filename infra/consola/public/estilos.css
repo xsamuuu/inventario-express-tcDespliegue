@@ -94,6 +94,7 @@ h2 { font-size: 20px; }
 .ranura .situacion { grid-row: span 2; font-weight: 700; }
 .ranura[data-estado='activa'] { background: var(--c); color: #fff; }
 .ranura[data-estado='prueba'], .ranura[data-estado='retiro'] { background: var(--claro); }
+.ranura[data-estado='fallo'], .ranura[data-estado='caida'] { border-color: var(--mal); background: #fdeceb; }
 .ranura[data-estado='libre'] { border: 2px dashed var(--linea); color: var(--tinta-2); }
 .ranura[data-estado='libre'] .version { font-weight: 500; }
 

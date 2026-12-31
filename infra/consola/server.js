@@ -41,9 +41,9 @@ async function recibir(linea) {
   servidor.memMax = m.memMax;
   servidor.cpus = m.cpus;
   servidor.ranuras = {};
-  for (const { Names, Image, Status } of Array.isArray(m.apps) ? m.apps : []) {
+  for (const { Names, Image, State } of Array.isArray(m.apps) ? m.apps : []) {
     const [, version, build] = Image.match(/:(.+)-(\d+)$/) || [];
-    servidor.ranuras[Names[0].split('-').pop()] = { version, build, estado: Status };
+    servidor.ranuras[Names[0].split('-').pop()] = { version, build, corre: State === 'running', cayo: State === 'exited' };
   }
   if (previa && m.ms > previa.ms) {
     const cpu = (m.cpuUs - previa.cpuUs) / ((m.ms - previa.ms) * 1000 * m.cpus) * 100;
