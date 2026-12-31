@@ -12,6 +12,8 @@ automático en un servidor EC2.
 - **Materia:** Técnicas de Despliegue
 - **Integrantes:** Samuel Vladimir Moscoso Avellán · Víctor Hugo Soplín Ramos
 
+![Página principal de Inventario Express, con una caja por unidad en existencia](docs/aplicacion.png)
+
 ## Tecnologías
 Node.js 20 + Express · Jest + Supertest · ESLint · Docker · Jenkins · AWS CLI · Nginx · Moto
 
@@ -39,6 +41,11 @@ docker build -t inventario-express:1.0.0 .
 docker run -d --name inventario-test -p 8081:3000 inventario-express:1.0.0
 curl http://localhost:8081/health
 ```
+
+## Arquitectura
+![Diagrama: del push al repositorio hasta la aplicación en el servidor](docs/arquitectura.png)
+
+El borde punteado marca lo que sustituye a AWS en la simulación.
 
 ## Pipeline (Jenkinsfile)
 Jenkins revisa la rama `main` de este repositorio cada minuto y, si hay un commit nuevo, ejecuta:
@@ -74,6 +81,8 @@ Página propia (no es la consola de AWS) que muestra en vivo qué versión está
 etapas del último despliegue, los datos de la instancia, las reglas del grupo de seguridad y el consumo de
 CPU y memoria. Solo lee: consulta la API de AWS con el SDK oficial, el servidor por SSH y Jenkins por su API.
 
+![Consola durante un despliegue: la versión nueva se prueba en un puerto y la anterior sigue en línea en el otro](docs/consola.png)
+
 ## Desplegar en una instancia EC2 real
 Los mismos scripts, sin el simulador:
 
@@ -94,6 +103,7 @@ inventario-express-tcDespliegue/
 ├── src/                  # app.js, server.js, products.js y la página web en public/
 ├── tests/                # app.test.js
 ├── scripts/              # build.js
+├── docs/                 # diagrama y capturas de este README
 ├── jenkins/              # imagen de Jenkins con Node.js, Docker CLI y el job ya creado
 ├── infra/
 │   ├── docker-compose.yml    # simulador de AWS, servidor, Jenkins, consola y túnel
