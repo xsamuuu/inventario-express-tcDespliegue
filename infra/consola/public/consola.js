@@ -245,7 +245,8 @@ function abrir(id, enfocar) {
     $(`#${p.getAttribute('aria-controls')}`).hidden = !activa;
     if (activa && enfocar) p.focus();
   }
-  history.replaceState(null, '', `#${id}`);
+  // Lleva "ver-" porque, si coincide con el id de un elemento, el navegador baja solo hasta él al cargar
+  history.replaceState(null, '', `#ver-${id}`);
   if (ultimoEstado) pintarMonitoreo(ultimoEstado);
 }
 pestanas.forEach((p, i) => {
@@ -270,7 +271,7 @@ async function cada(ms, ruta, pintar, fallo) {
   setTimeout(cada, ms, ms, ruta, pintar, fallo);
 }
 
-const inicial = location.hash.slice(1);
+const inicial = location.hash.replace('#ver-', '');
 abrir(pestanas.some((p) => p.getAttribute('aria-controls') === inicial) ? inicial : 'detalles');
 cada(30000, 'api/instancia', pintarInstancia, () => escribir('#resumen', 'La API de AWS no responde. Comprueba que el contenedor aws-simulado esté encendido.'));
 cada(1000, 'api/estado', (e) => { ultimoEstado = e; pintarEstado(e); }, () => escribir('#conexion', 'Consola detenida'));

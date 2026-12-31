@@ -81,7 +81,7 @@ Página propia (no es la consola de AWS) que muestra en vivo qué versión está
 etapas del último despliegue, los datos de la instancia, las reglas del grupo de seguridad y el consumo de
 CPU y memoria. Solo lee: consulta la API de AWS con el SDK oficial, el servidor por SSH y Jenkins por su API.
 
-![Consola durante un despliegue: la versión nueva se prueba en un puerto y la anterior sigue en línea en el otro](docs/consola.png)
+![Consola del servidor: versión en línea y etapas del último despliegue](docs/consola.png)
 
 ## Desplegar en una instancia EC2 real
 Los mismos scripts, sin el simulador:
