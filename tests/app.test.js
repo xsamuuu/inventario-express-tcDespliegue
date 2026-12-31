@@ -45,4 +45,14 @@ describe('Inventario Express API', () => {
     expect(res.statusCode).toBe(200);
     expect(res.text).toContain('Inventario Express');
   });
+
+  test('la página principal encuentra todos sus archivos', async () => {
+    const { text } = await request(app).get('/');
+    const archivos = [...text.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => `/${m[1]}`);
+    expect(archivos).toContain('/inventario.js');
+    for (const archivo of [...archivos, '/fuente/atkinson.woff2']) {
+      const res = await request(app).get(archivo);
+      expect(`${archivo} ${res.statusCode}`).toBe(`${archivo} 200`);
+    }
+  });
 });

@@ -4,38 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inventario Express</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #222; }
-    h1 { color: #1f4e79; }
-    #estado { padding: 8px 12px; border-radius: 6px; background: #eee; display: inline-block; }
-    #estado.ok { background: #d4edda; color: #155724; }
-    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-    th { background: #1f4e79; color: #fff; }
-  </style>
+  <meta name="description" content="Existencias de la bodega y productos por reponer.">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-  <h1>Inventario Express</h1>
-  <p>Estado del sistema: <span id="estado">consultando...</span></p>
-  <h2>Productos</h2>
-  <table>
-    <thead><tr><th>ID</th><th>Producto</th><th>Stock</th></tr></thead>
-    <tbody id="productos"></tbody>
-  </table>
-  <p><small id="version"></small></p>
-  <script>
-    fetch('/health').then(r => r.json()).then(d => {
-      const e = document.getElementById('estado');
-      e.textContent = d.message;
-      if (d.status === 'ok') e.className = 'ok';
-    });
-    fetch('/products').then(r => r.json()).then(list => {
-      document.getElementById('productos').innerHTML = list
-        .map(p => `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.stock}</td></tr>`).join('');
-    });
-    fetch('/version').then(r => r.json()).then(v => {
-      document.getElementById('version').textContent = `Versión ${v.version} - build ${v.build}`;
-    });
-  </script>
+  <header class="barra">
+    <p class="marca"><img src="icono.svg" alt="" width="32" height="32">Inventario Express</p>
+    <p class="estado" id="estado" role="status">Consultando el sistema…</p>
+  </header>
+
+  <main>
+    <div class="cabecera">
+      <div>
+        <h1>Existencias</h1>
+        <p class="resumen" id="resumen">Cargando el inventario…</p>
+      </div>
+      <form class="controles" id="controles" role="search">
+        <label>Buscar producto<input type="search" id="buscar" autocomplete="off"></label>
+        <label>Ordenar por
+          <select id="orden">
+            <option value="id">Código</option>
+            <option value="name">Nombre</option>
+            <option value="stock">Menos unidades</option>
+          </select>
+        </label>
+      </form>
+    </div>
+
+    <ul class="estante" id="productos" aria-label="Productos en existencia"></ul>
+    <p class="nota">Cada caja es una unidad y cada grupo completo tiene diez. Conviene reponer un producto cuando quedan 10 unidades o menos.</p>
+  </main>
+
+  <footer id="version"></footer>
+
+  <div class="novedad" role="status" id="novedad" hidden>
+    <p id="novedad-texto"></p>
+    <button type="button" id="cargar">Cargar la nueva versión</button>
+  </div>
+  <script src="inventario.js"></script>
 </body>
 </html>

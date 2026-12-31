@@ -1,6 +1,6 @@
 {
   "name": "inventario-express",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Aplicación web de inventario simulada para el caso de estudio de CI/CD - Técnicas de Despliegue (UTM)",
   "main": "src/server.js",
   "scripts": {

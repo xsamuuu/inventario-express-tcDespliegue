@@ -7,5 +7,8 @@
     "no-unused-vars": "error",
     "semi": ["error", "always"],
     "quotes": ["error", "single"]
-  }
+  },
+  "overrides": [
+    { "files": ["src/public/**/*.js"], "env": { "browser": true, "node": false } }
+  ]
 }
